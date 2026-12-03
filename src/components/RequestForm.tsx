@@ -9,6 +9,7 @@ import {
   Send,
 } from 'lucide-react'
 import { supabase } from '../supabaseClient'
+import { whatsappUrl } from '../config/contact'
 import {
   BUDGET_OPTIONS,
   COURSE_OPTIONS,
@@ -22,11 +23,9 @@ import {
   type RequestFieldErrors,
 } from '../data/projectRequests'
 
-const WHATSAPP_URL =
-  'https://wa.me/919209315645?text=' +
-  encodeURIComponent(
-    "Hi, I just submitted a project request on CareerShelf and I'd like to discuss it.",
-  )
+const WHATSAPP_URL = whatsappUrl(
+  "Hi, I just submitted a project request on CareerShelf and I'd like to discuss it.",
+)
 
 type RequestFormProps = {
   initialValues?: Partial<ProjectRequestInput>

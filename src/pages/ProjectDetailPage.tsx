@@ -16,10 +16,11 @@ import {
   type StudentProject,
 } from '../data/projects'
 import { usePageMeta } from '../lib/seo'
+import { whatsappUrl } from '../config/contact'
 
-const WHATSAPP_URL =
-  'https://wa.me/919209315645?text=' +
-  encodeURIComponent('Hi, I have a question about a CareerShelf project')
+const WHATSAPP_URL = whatsappUrl(
+  'Hi, I have a question about a CareerShelf project',
+)
 
 function NotFound() {
   return (

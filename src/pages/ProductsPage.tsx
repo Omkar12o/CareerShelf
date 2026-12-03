@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { PackageSearch, Store } from 'lucide-react'
 import {
   CATEGORY_LABELS,
+  PRODUCTS,
   normalizeCategory,
   productFromRow,
   type Product,
@@ -54,6 +55,7 @@ export function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [usingFallback, setUsingFallback] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
@@ -62,23 +64,32 @@ export function ProductsPage() {
     async function loadProducts() {
       setLoading(true)
       setError(null)
+      setUsingFallback(false)
 
-      const { data, error: queryError } = await supabase
-        .from('products')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .returns<ProductRow[]>()
+      try {
+        const { data, error: queryError } = await supabase
+          .from('products')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .returns<ProductRow[]>()
 
-      if (cancelled) return
+        if (cancelled) return
 
-      if (queryError) {
-        setError(queryError.message)
-        setLoading(false)
-        return
+        // Supabase can be unreachable (network/DNS) or simply have no rows yet.
+        // Never show a broken page — the built-in catalogue is always available.
+        if (queryError || !data || data.length === 0) {
+          setProducts(PRODUCTS)
+          setUsingFallback(true)
+        } else {
+          setProducts(data.map(productFromRow))
+        }
+      } catch {
+        if (cancelled) return
+        setProducts(PRODUCTS)
+        setUsingFallback(true)
+      } finally {
+        if (!cancelled) setLoading(false)
       }
-
-      setProducts((data ?? []).map(productFromRow))
-      setLoading(false)
     }
 
     void loadProducts()
@@ -141,6 +152,11 @@ export function ProductsPage() {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+        {usingFallback ? (
+          <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            Showing the built-in catalogue while the live store is unavailable.
+          </p>
+        ) : null}
         {loading ? (
           <div className="flex items-center justify-center py-24">
             <span

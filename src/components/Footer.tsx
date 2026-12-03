@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { Mail, MessageCircle, ShieldCheck } from 'lucide-react'
 import { Logo } from './Logo'
+import { whatsappUrl } from '../config/contact'
 
-const WHATSAPP_URL =
-  'https://wa.me/919209315645?text=' +
-  encodeURIComponent("Hi, I'd like to know more about CareerShelf")
+const WHATSAPP_URL = whatsappUrl(
+  "Hi, I'd like to know more about CareerShelf",
+)
 
 const columns: Array<{
   title: string

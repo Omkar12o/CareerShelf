@@ -1,13 +1,10 @@
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-
-// WhatsApp business number: country code + number, no '+', dashes, or spaces.
-// (91 = India, then the 10-digit number)
-const WHATSAPP_NUMBER = '919209315645'
+import { whatsappUrl } from '../config/contact'
 
 const WHATSAPP_MESSAGE = "Hi, I'm interested in CareerShelf products"
 
-const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`
+const WHATSAPP_URL = whatsappUrl(WHATSAPP_MESSAGE)
 
 export function WhatsAppButton() {
   const location = useLocation()

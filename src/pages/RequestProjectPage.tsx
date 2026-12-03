@@ -13,10 +13,11 @@ import { RequestForm } from '../components/RequestForm'
 import { YEAR_LABELS, getProjectBySlug } from '../data/projects'
 import type { ProjectRequestInput } from '../data/projectRequests'
 import { usePageMeta } from '../lib/seo'
+import { whatsappUrl } from '../config/contact'
 
-const WHATSAPP_URL =
-  'https://wa.me/919209315645?text=' +
-  encodeURIComponent('Hi, I need help choosing a project on CareerShelf.')
+const WHATSAPP_URL = whatsappUrl(
+  'Hi, I need help choosing a project on CareerShelf.',
+)
 
 function budgetForPrice(price: number): string {
   if (price < 3000) return 'Under ₹3,000'
