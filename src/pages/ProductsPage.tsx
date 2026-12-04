@@ -16,6 +16,7 @@ import { ConsultancyCard } from '../components/ConsultancyCard'
 import { SectionHeading } from '../components/SectionHeading'
 import { Button } from '../components/Button'
 import { Reveal } from '../components/Reveal'
+import { usePageMeta } from '../lib/seo'
 
 const categories: Array<{ key: ProductCategory | 'all'; label: string }> = [
   { key: 'all', label: 'All products' },
@@ -49,6 +50,12 @@ const categoryDescription: Record<string, string> = {
 }
 
 export function ProductsPage() {
+  usePageMeta({
+    title: 'Digital products for job seekers',
+    description:
+      'Shop digital ebooks, HR contact lists, interview question sets, resume guides, 1-on-1 consultancy calls, and referral connections to help you land your next job.',
+  })
+
   const [searchParams, setSearchParams] = useSearchParams()
   const active = normalizeCategory(searchParams.get('category'))
 

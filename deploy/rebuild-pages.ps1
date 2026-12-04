@@ -31,6 +31,11 @@ Push-Location $root
 try {
     node node_modules/vite/bin/vite.js build --base=$Base --outDir $out --emptyOutDir
     if ($LASTEXITCODE -ne 0) { throw 'vite build failed' }
+
+    # Real index.html per public static route so deep links return HTTP 200.
+    # Dynamic routes keep falling back to 404.html (SPA behaviour).
+    node scripts/generate-route-pages.mjs "$out" $Base 'https://omkar12o.github.io'
+    if ($LASTEXITCODE -ne 0) { throw 'route page generation failed' }
 } finally {
     Pop-Location
 }

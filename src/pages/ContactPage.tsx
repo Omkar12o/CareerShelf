@@ -4,12 +4,19 @@ import { CheckCircle2, Loader2, Mail, MessageSquareText, Send, X } from 'lucide-
 import { SectionHeading } from '../components/SectionHeading'
 import { Button } from '../components/Button'
 import { Reveal } from '../components/Reveal'
+import { usePageMeta } from '../lib/seo'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 type FormErrors = Partial<Record<'name' | 'email' | 'message', string>>
 
 export function ContactPage() {
+  usePageMeta({
+    title: 'Contact CareerShelf',
+    description:
+      'Questions about a product, a refund, or a resource you wish existed? Contact the CareerShelf team on email or WhatsApp - we read every message.',
+  })
+
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [errors, setErrors] = useState<FormErrors>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle')

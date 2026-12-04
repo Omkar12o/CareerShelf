@@ -12,8 +12,15 @@ import {
   type ProductRow,
 } from '../data/products'
 import { supabase } from '../supabaseClient'
+import { usePageMeta } from '../lib/seo'
 
 export function ServicesPage() {
+  usePageMeta({
+    title: 'Projects & Services',
+    description:
+      'Fixed-price college projects, custom builds, UI/UX design and Flutter apps - with a clear plan, timeline and quote before any work starts.',
+  })
+
   const [fromAdmin, setFromAdmin] = useState<Product[]>([])
 
   // Services added in Admin → Services are real Supabase products, so the

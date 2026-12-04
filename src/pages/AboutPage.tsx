@@ -3,6 +3,7 @@ import { SectionHeading } from '../components/SectionHeading'
 import { Button } from '../components/Button'
 import { Badge } from '../components/Badge'
 import { Reveal } from '../components/Reveal'
+import { usePageMeta } from '../lib/seo'
 
 const stats = [
   { value: '8,400+', label: 'Products sold' },
@@ -39,6 +40,12 @@ const values = [
 ]
 
 export function AboutPage() {
+  usePageMeta({
+    title: 'About CareerShelf',
+    description:
+      'CareerShelf helps BCA, MCA, BSc CS and BE/BTech students ship better projects, prepare for interviews and land their first tech job.',
+  })
+
   return (
     <>
       <section className="relative overflow-hidden bg-gray-950">
