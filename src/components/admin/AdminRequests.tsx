@@ -91,6 +91,14 @@ export function AdminRequests() {
     }
   }, [reloadKey])
 
+  // The admin shell detects new submissions in the background; refresh this
+  // list immediately so a notification never points at a stale table.
+  useEffect(() => {
+    const refresh = () => setReloadKey((key) => key + 1)
+    window.addEventListener('careershelf:new-requests', refresh)
+    return () => window.removeEventListener('careershelf:new-requests', refresh)
+  }, [])
+
   const counts = useMemo(() => {
     const base: Record<StatusFilter, number> = {
       all: requests.length,
@@ -148,6 +156,7 @@ export function AdminRequests() {
     }
 
     toast('success', `Marked as ${STATUS_LABELS[status].toLowerCase()}.`)
+    window.dispatchEvent(new Event('careershelf:requests-changed'))
     setSelected((current) =>
       current && current.id === request.id ? { ...current, status } : current,
     )
@@ -186,6 +195,7 @@ export function AdminRequests() {
       rows.map((row) => (row.id === selected.id ? { ...row, ...patch } : row)),
     )
     setSelected({ ...selected, ...patch })
+    window.dispatchEvent(new Event('careershelf:requests-changed'))
     toast('success', 'Request updated.')
   }
 

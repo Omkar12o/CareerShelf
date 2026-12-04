@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
-import { IndianRupee, Package, ReceiptText, Users } from 'lucide-react'
+import {
+  ArrowRight,
+  Inbox,
+  IndianRupee,
+  Package,
+  ReceiptText,
+  Users,
+} from 'lucide-react'
 import { supabase } from '../../supabaseClient'
 import { formatPrice, type OrderRow } from '../../data/products'
 import { Button } from '../Button'
@@ -12,6 +20,7 @@ type Stats = {
   orders: number
   revenue: number
   users: number
+  newRequests: number
 }
 
 type RecentOrder = OrderRow & { productTitle?: string }
@@ -57,14 +66,19 @@ export function AdminOverview() {
       setLoading(true)
       setError(null)
 
-      const [productsRes, ordersRes, titlesRes] = await Promise.all([
-        supabase.from('products').select('id', { count: 'exact', head: true }),
-        supabase.from('orders').select('*').returns<OrderRow[]>(),
-        supabase
-          .from('products')
-          .select('id, title')
-          .returns<{ id: string; title: string }[]>(),
-      ])
+      const [productsRes, ordersRes, titlesRes, requestsRes] =
+        await Promise.all([
+          supabase.from('products').select('id', { count: 'exact', head: true }),
+          supabase.from('orders').select('*').returns<OrderRow[]>(),
+          supabase
+            .from('products')
+            .select('id, title')
+            .returns<{ id: string; title: string }[]>(),
+          supabase
+            .from('project_requests')
+            .select('id', { count: 'exact', head: true })
+            .eq('status', 'new'),
+        ])
 
       if (cancelled) return
 
@@ -91,6 +105,9 @@ export function AdminOverview() {
         orders: orders.length,
         revenue: paidTotal,
         users: uniqueUsers,
+        // The inbox is optional; if its table is missing, show 0 rather than
+        // failing the whole overview.
+        newRequests: requestsRes.error ? 0 : requestsRes.count ?? 0,
       })
 
       setRecent(
@@ -178,6 +195,23 @@ export function AdminOverview() {
       <p className="mt-1 text-sm text-gray-500">
         A quick look at your store&apos;s health.
       </p>
+
+      {stats.newRequests > 0 ? (
+        <div className="mt-6 flex flex-col gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-2 text-sm font-semibold text-indigo-800">
+            <Inbox className="size-4 shrink-0" />
+            {stats.newRequests} new project request
+            {stats.newRequests === 1 ? '' : 's'} waiting for a reply
+          </p>
+          <Link
+            to="/admin/requests"
+            className="inline-flex items-center gap-1 text-sm font-bold text-indigo-700 hover:text-indigo-900"
+          >
+            View requests
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      ) : null}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
